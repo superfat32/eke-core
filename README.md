@@ -10,6 +10,38 @@ EKE Core is a Python retrieval library for equipment manuals, specifications, an
 
 Retrieval uses SQLite FTS5 and BM25. Applications with compiled facts or documented relationships can also supply model and version information, operating conditions, and supporting quotations. The caller can inspect the evidence packet before sending it to a model of its choice.
 
+## 适用方向与实现效果 · Use cases and observed behavior
+
+| 适用场景 / Use case | 可以看到的结果 / Observable result |
+|---|---|
+| 手册参数查询 / Specification lookup | 离线演示查询记录仪额定输入时，第 1 页的整机原文（12 V DC）排在第 2 页的选配传感器原文（5 V DC）之前。两条记录都保留页码和独立 ID。 / In the demo, the recorder’s 12 V DC specification ranks ahead of the optional sensor’s 5 V DC specification. Both passages retain their own page and ID. |
+| 有多个修订版的技术资料库 / Revision-controlled documentation | 调用方可指定允许的文档版本。回归测试中，同一标题的两版资料分别给出 12 V 和 10 V，查询旧版仍然得到旧版原文。 / An application selects the allowed revisions. In the regression test, querying the earlier edition still returns its 12 V passage after a 10 V revision is indexed. |
+| 台账与手册联合查询 / Inventory-to-manual lookup | 合成图谱从设备实例经过型号 S 定位到另一份文档中的 12 V DC 参数。查询返回一条两跳路径，两步各有出处；型号 T 的 5 V DC 记录未进入路径。 / The synthetic graph follows an inventory entry to model S and then to its 12 V DC manual entry. Each hop has a source. The 5 V DC entry for model T is excluded from the path. |
+| 维护助手中的现场状态追问 / Current-state questions | 调用方标记 `live=True` 后，消息包含 `requires_live_data`，提示作答模型索取现场观察。手册仍可用于查询额定值。 / With `live=True`, the outgoing packet marks the need for a field observation. The manual remains available for specification lookup. |
+
+适合已经有分页原文、需要逐条核查引用的技术文档应用。接入扫描件需先完成 OCR 和分页；判断设备此刻的状态需要应用提供观测数据。以下回归用例可以查看具体输入和预期输出。
+
+This library fits documentation tools that already have page text and need auditable citations. Scans require upstream OCR and page mapping. Current equipment status requires observations supplied by the application. See the [handoff tests](tests/test_handoff.py) and [graph tests](tests/test_graph.py) for executable examples.
+
+## 性能对比 · Performance comparison
+
+同一请求内可能有多个子问查到相同检索词。下表比较公开 Core 的 `source_pages` 在关闭和开启查询内复用时的表现。每个请求做 4 次检索；端到端问答准确率和模型响应时间需要另行评测。
+
+Several subquestions can issue identical searches within one request. This benchmark compares the public Core’s `source_pages` helper with request-local reuse off and on. Each request performs four lookups. The timings cover local retrieval only.
+
+| 每个请求的检索词 / Queries per request | 复用 / Reuse | 后端查询总数 / Backend calls | 中位耗时 / Median | P95 |
+|---|---|---:|---:|---:|
+| 4 个不同 / 4 distinct | 关 / Off | 240 | 0.71 ms | 1.01 ms |
+| 4 个不同 / 4 distinct | 开 / On | 240 | 0.93 ms | 1.50 ms |
+| 2 个各查两次 / 2 repeated twice | 关 / Off | 240 | 0.70 ms | 1.18 ms |
+| 2 个各查两次 / 2 repeated twice | 开 / On | 120 | 0.56 ms | 0.86 ms |
+
+在重复查询组，后端查询次数减半，中位耗时降低 20%。四个词都不同时，缓存管理使中位耗时增加 0.22 ms。两组逐条比较了前八条返回记录的内容和顺序，均一致。
+
+Reuse halved backend calls and reduced median latency by 20% on repeated queries. With four distinct queries, it added 0.22 ms to the median. The ordered top-eight records matched with reuse on and off for every lookup.
+
+复现条件 / **Reproduction:** Intel Core i7-1360P · Python 3.12.14 · SQLite 3.53.1 · 60 synthetic manuals × 20 pages. Each configuration ran four warm-up requests and 60 measured requests, alternating execution order. After installation, run `python benchmarks/retrieval.py` from the repository root. [基准脚本 / Benchmark source](benchmarks/retrieval.py)
+
 ## 安装与运行 · Quick start
 
 需要 Python 3.10 或更高版本，Python 自带的 SQLite 需要支持 FTS5。演示使用虚构的记录仪和传感器规格，可在本机离线运行。
