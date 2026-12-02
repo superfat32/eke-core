@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engineering-knowledge-engine-core"
+version = "0.1.0"
+description = "Source-grounded evidence retrieval and handoff for engineering assistants"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+graph = ["networkx>=3.2,<4", "scipy>=1.11,<2"]
+
+[project.scripts]
+eke-demo = "eke_core.demo:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

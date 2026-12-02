@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.env*
+*.sqlite*
+*.db
+*.jsonl
+*.pdf
+*.xlsx
+*.csv
+*.zip
+private/
+data/
+logs/
