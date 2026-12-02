@@ -10,6 +10,22 @@ EKE Core is a Python retrieval library for equipment manuals, specifications, an
 
 Retrieval uses SQLite FTS5 and BM25. Applications with compiled facts or documented relationships can also supply model and version information, operating conditions, and supporting quotations. The caller can inspect the evidence packet before sending it to a model of its choice.
 
+## 完整系统问答效果 · Full-system QA results
+
+在同一批 45 道工程问答题上，基础 RAG 和完整 EKE 均使用 DeepSeek V4 Pro 普通模式作答，采用相同的源文档和评分规则。以下为两套系统在各自常规配置下的端到端成绩。公开的 EKE Core 库尚未单独参加这项问答评测。
+
+Baseline RAG and the full EKE system answered the same 45 engineering questions using DeepSeek V4 Pro in standard mode, the same source documents, and the same scoring rules. The figures below are end-to-end results with each system’s standard configuration. The standalone EKE Core library has yet to be evaluated on this QA benchmark.
+
+| 指标 / Metric | 基础 RAG / Baseline RAG | 完整 EKE / Full EKE |
+|---|---:|---:|
+| 整题内容正确率 / Whole-answer accuracy | 36/45 (80.0%) | 43/45 (95.6%) |
+| 整题严格通过率 / Strict pass rate | 22/45 (48.9%) | 31/45 (68.9%) |
+| 引用合格率 / Citation pass rate | 24/41 (58.5%) | 33/41 (80.5%) |
+
+内容正确率和严格通过率按全部 45 题计算。引用合格率按其中适用引用评分的 41 题计算，每题计一次。在这批题上，完整 EKE 多答对 7 题，多严格通过 9 题。
+
+Accuracy and strict passes are scored across all 45 questions. The citation metric counts each of the 41 citation-eligible questions once. On this set, full EKE answered seven more questions correctly and achieved nine more strict passes.
+
 ## 适用方向与实现效果 · Use cases and observed behavior
 
 | 适用场景 / Use case | 可以看到的结果 / Observable result |
