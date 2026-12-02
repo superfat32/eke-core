@@ -26,6 +26,24 @@ Baseline RAG and the full EKE system answered the same 45 engineering questions 
 
 Accuracy and strict passes are scored across all 45 questions. The citation metric counts each of the 41 citation-eligible questions once. On this set, full EKE answered seven more questions correctly and achieved nine more strict passes.
 
+## 适用行业 · Industry applications
+
+如果同一个问题的答案会随设备型号、手册版本或运行条件改变，而且工程师需要指出依据在哪一页，EKE Core 就值得考虑。下列例子说明它可以用在哪里；各行业的准确率仍需用本行业资料验证。
+
+Consider EKE Core when the answer depends on the equipment model, manual revision, or operating conditions and an engineer needs to cite the relevant page. These examples illustrate potential applications. Accuracy should be evaluated on each industry's own documents.
+
+| 行业 / Industry | 典型问题 / Example question | 所需资料 / Sources to supply |
+|---|---|---|
+| 工业制造与自动化 / Manufacturing and automation | 更换驱动器后，原来的编码器接口还兼容吗？ / Does the replacement drive support the existing encoder interface? | 新旧驱动器的接口表、编码器规格及版本说明 / Interface tables for both drives, encoder specifications, and revision notes |
+| 通信与网络运维 / Telecom and network operations | 同一个告警码在两版固件中，触发和恢复条件有何变化？ / How did the trigger and clearing conditions for this alarm code change between firmware versions? | 两版告警手册、固件适用范围 / Alarm references for both releases and their firmware applicability |
+| 能源与储能 / Energy and battery storage | 电池在两种环境温度下，允许的充电电流上限各是多少？ / What charge-current limit applies at each of two ambient temperatures? | 对应型号的降额表、表头及脚注 / Model-specific derating table, column headers, and footnotes |
+| 数据中心与楼宇设施 / Data centers and building services | 同一台 UPS 在半载和满载时，厂家给出的后备时间分别是多少？ / What runtime does the manufacturer specify at half load and full load? | 对应电池配置的负载曲线或续航表 / Load curves or runtime tables for the specified battery configuration |
+| 仪器仪表与测试 / Instrumentation and testing | 同一传感器不同量程的精度，是按读数还是按满量程计算？ / For each sensor range, is accuracy specified as a percentage of reading or of full scale? | 量程与精度表、定义和校准条件 / Range and accuracy tables, definitions, and calibration conditions |
+
+例如，UPS 手册可以给出指定配置下的标称后备时间。要回答“这台 UPS 现在还能撑多久”，应用还需要当前负载、电池状态和测量时间。
+
+A UPS manual can establish the specified runtime for a given configuration. Estimating how long an installed unit can run now also requires its current load, battery condition, and the time of measurement.
+
 ## 适用方向与实现效果 · Use cases and observed behavior
 
 | 适用场景 / Use case | 可以看到的结果 / Observable result |
